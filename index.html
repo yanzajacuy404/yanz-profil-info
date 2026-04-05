@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>YanzNoCounter | Biografi & Portal Digital</title>
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 30%, #0a0f1e, #02040c);
+      min-height: 100vh;
+      color: #eef5ff;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Particle Canvas Background */
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 2;
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem 3rem;
+    }
+
+    /* Navbar Kece */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      backdrop-filter: blur(12px);
+      background: rgba(10, 20, 35, 0.6);
+      border-radius: 3rem;
+      padding: 0.6rem 2rem;
+      margin-bottom: 2rem;
+      border: 1px solid rgba(0, 255, 255, 0.3);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .logo h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #aaffff, #3c6eff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .menu {
+      display: flex;
+      gap: 1rem;
+    }
+    .menu-btn {
+      background: rgba(0, 255, 255, 0.1);
+      border: 1px solid #0ef;
+      padding: 0.5rem 1.4rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      color: #eef;
+    }
+    .menu-btn.active {
+      background: #0ef;
+      color: #0a0f1e;
+      box-shadow: 0 0 12px #0ef;
+    }
+    .menu-btn:hover {
+      transform: translateY(-2px);
+      background: #0ef;
+      color: #000;
+    }
+    .contact-icons {
+      display: flex;
+      gap: 1rem;
+    }
+    .contact-icons a {
+      background: rgba(255,255,255,0.1);
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 1.3rem;
+      transition: 0.2s;
+      color: white;
+      border: 1px solid rgba(0,255,255,0.3);
+    }
+    .contact-icons a:hover {
+      transform: scale(1.1);
+      background: #25d366;
+      color: #0a0f1e;
+    }
+    .contact-icons a:last-child:hover {
+      background: #ea4335;
+    }
+
+    /* Panel Container (Biografi / Downloader) */
+    .panel {
+      display: none;
+      animation: fadeInUp 0.5s ease;
+    }
+    .panel.active-panel {
+      display: block;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Profile Card */
+    .profile-card {
+      background: rgba(12, 22, 40, 0.65);
+      backdrop-filter: blur(16px);
+      border-radius: 2.5rem;
+      padding: 2rem;
+      text-align: center;
+      border: 1px solid rgba(0,255,255,0.2);
+      margin-bottom: 2.5rem;
+    }
+    .profile-img {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #0ef;
+      box-shadow: 0 0 25px rgba(0,255,255,0.4);
+      margin-bottom: 1rem;
+    }
+    .bio-text {
+      max-width: 700px;
+      margin: 1rem auto;
+      font-size: 1.1rem;
+      line-height: 1.5;
+      color: #ccddf8;
+    }
+
+    /* Timeline */
+    .timeline {
+      margin: 2rem 0;
+      position: relative;
+      padding-left: 2rem;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 20px;
+      top: 20px;
+      bottom: 20px;
+      width: 3px;
+      background: linear-gradient(to bottom, #0ef, #3c6eff);
+      border-radius: 3px;
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 2rem;
+      padding-left: 2rem;
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -8px;
+      top: 5px;
+      width: 18px;
+      height: 18px;
+      background: #0ef;
+      border-radius: 50%;
+      box-shadow: 0 0 12px #0ef;
+      border: 2px solid #fff;
+    }
+    .timeline-year {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #0ef;
+      margin-bottom: 0.3rem;
+    }
+    .timeline-desc {
+      background: rgba(0, 20, 40, 0.6);
+      padding: 0.8rem 1.2rem;
+      border-radius: 1.5rem;
+      backdrop-filter: blur(4px);
+      border-left: 4px solid #0ef;
+    }
+
+    /* Downloader Card (Reuse style) */
+    .card {
+      background: rgba(12, 20, 32, 0.75);
+      backdrop-filter: blur(16px);
+      border-radius: 2rem;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      border: 1px solid rgba(0,255,255,0.2);
+      transition: 0.2s;
+    }
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-left: 4px solid #0ef;
+      padding-left: 1rem;
+    }
+    .input-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 1.2rem 0;
+    }
+    .input-group input {
+      flex: 1;
+      padding: 12px 18px;
+      background: #07152a;
+      border: 1px solid #2c4c7a;
+      border-radius: 2rem;
+      color: white;
+      outline: none;
+    }
+    .btn-download {
+      background: linear-gradient(95deg, #0a4c8c, #0a2b5e);
+      border: none;
+      padding: 0 24px;
+      border-radius: 2rem;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .result-area {
+      margin-top: 1rem;
+      background: #030b14;
+      border-radius: 1.5rem;
+      padding: 1rem;
+      border: 1px dashed #2a6f9f;
+    }
+    .video-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-items: center;
+    }
+    .thumb {
+      max-width: 100px;
+      border-radius: 12px;
+    }
+    .dl-link {
+      background: #0a2a3b;
+      padding: 6px 16px;
+      border-radius: 30px;
+      text-decoration: none;
+      color: white;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Music Bar Fixed */
+    .music-bar {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(12px);
+      padding: 8px 18px;
+      border-radius: 40px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      z-index: 99;
+      border: 1px solid #0ef;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .footer {
+      margin-top: 3rem;
+      text-align: center;
+      opacity: 0.6;
+      font-size: 0.75rem;
+    }
+    @media (max-width: 760px) {
+      .wrapper { padding: 1rem; }
+      .menu-btn { padding: 0.3rem 1rem; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<div class="wrapper">
+  <div class="navbar">
+    <div class="logo"><h1>YanzNoCounter</h1></div>
+    <div class="menu">
+      <div class="menu-btn active" data-panel="bio">🧬 Biografi</div>
+      <div class="menu-btn" data-panel="downloader">⚡ Downloader Pro</div>
+    </div>
+    <div class="contact-icons">
+      <a href="https://wa.me/6285784009298?text=Halo%20YanzNoCounter%2C%20saya%20kagum%20dengan%20perjalananmu!" target="_blank"><i class="fab fa-whatsapp"></i></a>
+      <a href="mailto:yanzajacuy404@gmail.com"><i class="fas fa-envelope"></i></a>
+    </div>
+  </div>
+
+  <!-- PANEL BIOGRAFI -->
+  <div id="bioPanel" class="panel active-panel">
+    <div class="profile-card">
+      <img src="https://i.ibb.co.com/8gPMyGgL/image.jpg" alt="Foto Profil YanzNoCounter" class="profile-img" onerror="this.src='https://via.placeholder.com/160?text=Yanz'">
+      <h2 style="font-size: 2rem; margin-top: 0.5rem;">YanzNoCounter</h2>
+      <p class="bio-text">⚡ Digital Alchemist | Bug Hunter | Cyber Enthusiast ⚡</p>
+      <p class="bio-text">"Dari bocah iseng menjadi pemburu celah keamanan. Menjelajahi dunia digital tanpa batas."</p>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><i class="fas fa-road"></i> Rekaman Perjalanan</div>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2020 - Awal Petualangan</div>
+          <div class="timeline-desc">YanzNoCounter dulunya hanya bocah iseng yang mencoba-coba dunia digital. Rasa penasaran membawanya memahami dasar-dasar jaringan & coding. Kecanduan teknologi dimulai.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2022 - Deep Learning Cyber</div>
+          <div class="timeline-desc">Belajar etikal hacking, reverse engineering, dan mendalami keamanan siber secara otodidak. Bergabung dengan komunitas CTF lokal.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2024 - Ahli Menengah & Bug Hunter</div>
+          <div class="timeline-desc">Mencapai level intermediate, mulai bekerja sebagai Bug Hunter freelance. Menemukan celah keamanan di berbagai platform dan berkontribusi pada program bug bounty.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2025 - Sekarang</div>
+          <div class="timeline-desc">Terus berkembang, membangun tools digital, berbagi ilmu, dan menjadi inspirasi bagi generasi baru cyber talent. 🚀</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="text-align: center;">
+      <i class="fas fa-shield-alt" style="font-size: 2rem; color:#0ef;"></i>
+      <p style="margin-top: 0.5rem;">"Setiap baris kode adalah jejak petualangan." — YanzNoCounter</p>
+    </div>
+  </div>
+
+  <!-- PANEL DOWNLOADER (Real TikTok & YouTube) -->
+  <div id="downloaderPanel" class="panel">
+    <div class="card">
+      <div class="section-title"><i class="fab fa-tiktok"></i> TikTok Downloader (No Watermark)</div>
+      <div class="input-group">
+        <input type="text" id="tiktokUrl" placeholder="https://www.tiktok.com/@user/video/xxxx">
+        <button class="btn-download" id="btnTikTok"><i class="fas fa-download"></i> Ambil Video</button>
+      </div>
+      <div id="tiktokResult" class="result-area">✨ Masukkan link TikTok untuk mendapatkan video tanpa watermark</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><i class="fab fa-youtube"></i> YouTube Downloader (MP4)</div>
+      <div class="input-group">
+        <input type="text" id="youtubeUrl" placeholder="https://youtu.be/... atau https://www.youtube.com/watch?v=...">
+        <button class="btn-download" id="btnYoutube"><i class="fab fa-youtube"></i> Proses Video</button>
+      </div>
+      <div id="youtubeResult" class="result-area">🎬 Tempelkan link YouTube, dapatkan link download MP4</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>© 2025 YanzNoCounter — Cyber Journey & Digital Tools. All systems active.</p>
+  </div>
+</div>
+
+<!-- MUSIC BACKGROUND AUTO PLAY VOLUME MAX -->
+<div class="music-bar" id="musicControl">
+  <i class="fas fa-volume-up" id="musicIcon"></i>
+  <span id="musicStatus">🎧 Activate Music</span>
+</div>
+
+<script>
+  // ----------------------------- CANVAS PARTICLE (Animasi Canggih) -----------------------------
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let width, height;
+  let particles = [];
+  const PARTICLE_COUNT = 110;
+
+  function resizeCanvas() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
+  }
+
+  class Particle {
+    constructor() {
+      this.x = Math.random() * width;
+      this.y = Math.random() * height;
+      this.size = Math.random() * 2.2 + 0.6;
+      this.speedX = (Math.random() - 0.5) * 0.6;
+      this.speedY = (Math.random() - 0.5) * 0.4;
+      this.color = `rgba(0, 200, 255, ${Math.random() * 0.5 + 0.2})`;
+    }
+    update() {
+      this.x += this.speedX;
+      this.y += this.speedY;
+      if (this.x < 0) this.x = width;
+      if (this.x > width) this.x = 0;
+      if (this.y < 0) this.y = height;
+      if (this.y > height) this.y = 0;
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.fill();
+      ctx.shadowBlur = 6;
+      ctx.shadowColor = "#0ef";
+    }
+  }
+  function initParticles() {
+    particles = [];
+    for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+  }
+  function animateParticles() {
+    ctx.clearRect(0, 0, width, height);
+    for (let p of particles) { p.update(); p.draw(); }
+    requestAnimationFrame(animateParticles);
+  }
+  window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
+  resizeCanvas();
+  initParticles();
+  animateParticles();
+
+  // ----------------------------- PANEL TOGGLE (BIOGRAFI / DOWNLOADER) -----------------------------
+  const bioPanel = document.getElementById('bioPanel');
+  const downloaderPanel = document.getElementById('downloaderPanel');
+  const menuBtns = document.querySelectorAll('.menu-btn');
+
+  function setActivePanel(panelId) {
+    bioPanel.classList.remove('active-panel');
+    downloaderPanel.classList.remove('active-panel');
+    if (panelId === 'bio') bioPanel.classList.add('active-panel');
+    else downloaderPanel.classList.add('active-panel');
+    menuBtns.forEach(btn => {
+      if (btn.dataset.panel === panelId) btn.classList.add('active');
+      else btn.classList.remove('active');
+    });
+  }
+  menuBtns.forEach(btn => {
+    btn.addEventListener('click', () => setActivePanel(btn.dataset.panel));
+  });
+
+  // ----------------------------- MUSIK OTOMATIS (VOLUME MAX) -----------------------------
+  const audio = new Audio('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3');
+  audio.loop = true;
+  audio.volume = 1.0;   // volume max
+  let musicPlaying = false;
+  const musicIcon = document.getElementById('musicIcon');
+  const musicStatusSpan = document.getElementById('musicStatus');
+
+  function startMusic() {
+    if (!musicPlaying) {
+      audio.play().then(() => {
+        musicPlaying = true;
+        musicIcon.className = 'fas fa-pause-circle';
+        musicStatusSpan.innerText = '🎵 Cyber Pulse - Max Volume';
+      }).catch(e => {
+        musicStatusSpan.innerText = '🔊 Klik untuk musik';
+        console.log("Autoplay diblokir, tunggu interaksi.");
+      });
+    }
+  }
+  // Coba autoplay saat load (browser biasanya blokir, tapi kita pasang event global)
+  document.body.addEventListener('click', function enableMusicOnce() {
+    if (!musicPlaying) {
+      audio.play().then(() => {
+        musicPlaying = true;
+        musicIcon.className = 'fas fa-pause-circle';
+        musicStatusSpan.innerText = '🎵 Cyber Pulse - Max Volume';
+      }).catch(()=>{});
+    }
+  }, { once: true });
+  // Tombol musik manual
+  const musicControl = document.getElementById('musicControl');
+  musicControl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (musicPlaying) {
+      audio.pause();
+      musicPlaying = false;
+      musicIcon.className = 'fas fa-volume-up';
+      musicStatusSpan.innerText = '🔇 Musik dihentikan';
+    } else {
+      audio.play().then(() => {
+        musicPlaying = true;
+        musicIcon.className = 'fas fa-pause-circle';
+        musicStatusSpan.innerText = '🎵 Cyber Pulse - Max Volume';
+      }).catch(() => alert("Klik halaman untuk mengizinkan pemutaran musik"));
+    }
+  });
+  // Inisialisasi: coba auto play minor
+  setTimeout(() => { startMusic(); }, 500);
+
+  // ----------------------------- DOWNLOADER FUNGSI (REAL TANPA APIKEY) -----------------------------
+  // TikTok via TikWM
+  async function downloadTikTok(url) {
+    const resultDiv = document.getElementById('tiktokResult');
+    resultDiv.innerHTML = '<div><i class="fas fa-spinner fa-pulse"></i> Memproses TikTok ...</div>';
+    try {
+      const cleanUrl = url.trim();
+      if (!cleanUrl.includes('tiktok.com')) throw new Error('URL TikTok tidak valid');
+      const apiUrl = `https://tikwm.com/api/?url=${encodeURIComponent(cleanUrl)}`;
+      const resp = await fetch(apiUrl);
+      const data = await resp.json();
+      if (data && data.code === 0 && data.data) {
+        const videoNoWm = data.data.play;
+        const title = data.data.title || 'TikTok Video';
+        const thumb = data.data.cover || '';
+        resultDiv.innerHTML = `<div class="video-preview">
+          <img src="${thumb}" class="thumb" onerror="this.style.display='none'">
+          <div><strong>${escapeHtml(title.substring(0, 70))}</strong><br>
+            <a href="${videoNoWm}" class="dl-link" download target="_blank"><i class="fas fa-video"></i> Download HD (No Watermark)</a>
+            <small style="display:block; margin-top:6px">Klik kanan -> Simpan tautan</small>
+          </div>
+        </div>`;
+      } else throw new Error('Gagal ambil video');
+    } catch (err) {
+      resultDiv.innerHTML = `<div style="color:#ff8a7a"><i class="fas fa-exclamation-triangle"></i> Error: ${err.message}. Cek URL TikTok.</div>`;
+    }
+  }
+
+  // YouTube via API nyxs (stabil tanpa apikey) + fallback
+  async function downloadYouTube(url) {
+    const resultDiv = document.getElementById('youtubeResult');
+    resultDiv.innerHTML = '<div><i class="fas fa-spinner fa-pulse"></i> Mengambil data YouTube ...</div>';
+    try {
+      const ytUrl = url.trim();
+      if (!ytUrl.includes('youtube.com') && !ytUrl.includes('youtu.be')) throw new Error('Link YouTube tidak valid');
+      const apiEndpoint = `https://api.nyxs.pw/api/downloader/ytmp4?url=${encodeURIComponent(ytUrl)}`;
+      const response = await fetch(apiEndpoint);
+      const data = await response.json();
+      if (data && data.status === true && data.result) {
+        const res = data.result;
+        let downloadUrl = null;
+        if (res.download) downloadUrl = res.download.url || res.download.link;
+        else if (res.url) downloadUrl = res.url;
+        if (!downloadUrl) throw new Error('Link tidak ditemukan');
+        const title = res.title || 'YouTube Video';
+        const thumb = res.thumbnail || '';
+        resultDiv.innerHTML = `<div class="video-preview">
+          <img src="${thumb}" class="thumb" onerror="this.style.display='none'">
+          <div><strong>${escapeHtml(title)}</strong><br>
+            <a href="${downloadUrl}" class="dl-link" download target="_blank"><i class="fas fa-download"></i> Download MP4 (HD)</a>
+          </div>
+        </div>`;
+      } else {
+        // fallback API kedua
+        const fallbackApi = `https://api.ryzendesu.vip/api/downloader/ytmp4?url=${encodeURIComponent(ytUrl)}`;
+        const fallbackResp = await fetch(fallbackApi);
+        const fallData = await fallbackResp.json();
+        if (fallData && (fallData.status === 200 || fallData.success) && fallData.data) {
+          let dlLink = fallData.data.url || fallData.data.download;
+          if (!dlLink && fallData.data.video) dlLink = fallData.data.video;
+          if (!dlLink) throw new Error('No download link');
+          const titleF = fallData.data.title || 'YouTube';
+          const thumbF = fallData.data.thumbnail || '';
+          resultDiv.innerHTML = `<div class="video-preview"><img src="${thumbF}" class="thumb"><div><strong>${escapeHtml(titleF)}</strong><br><a href="${dlLink}" class="dl-link" download target="_blank">Download Video (Fallback)</a></div></div>`;
+        } else throw new Error('API sibuk, coba beberapa saat lagi');
+      }
+    } catch (err) {
+      resultDiv.innerHTML = `<div style="color:#ffae70"><i class="fas fa-cloud-download-alt"></i> Gagal: ${err.message}. Pastikan URL publik dan coba lagi.</div>`;
+    }
+  }
+
+  function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+  document.getElementById('btnTikTok').addEventListener('click', () => {
+    const url = document.getElementById('tiktokUrl').value;
+    if(!url) { document.getElementById('tiktokResult').innerHTML = '<div style="color:#ffaa88">Masukkan link TikTok!</div>'; return; }
+    downloadTikTok(url);
+  });
+  document.getElementById('btnYoutube').addEventListener('click', () => {
+    const url = document.getElementById('youtubeUrl').value;
+    if(!url) { document.getElementById('youtubeResult').innerHTML = '<div style="color:#ffaa88">Masukkan link YouTube!</div>'; return; }
+    downloadYouTube(url);
+  });
+  // Enter support
+  document.getElementById('tiktokUrl').addEventListener('keypress', (e) => { if(e.key === 'Enter') document.getElementById('btnTikTok').click(); });
+  document.getElementById('youtubeUrl').addEventListener('keypress', (e) => { if(e.key === 'Enter') document.getElementById('btnYoutube').click(); });
+</script>
+</body>
+</html>
